@@ -97,3 +97,24 @@ test('the AI SDK variable names TYPESAFE_AI_API_KEY and TYPESAFE_AI_BASE_URL wor
   expect(result.status, result.stdout + result.stderr).toBe(1);
   expect(project.logged()[0].authorization).toBe('Bearer sdk-key');
 });
+
+test('TYPESAFE_HEADERS is sent to Jev along with the API key', async () => {
+  const project = await scratchProject('headers');
+  project.write({
+    '.oxlintrc.json': JSON.stringify({
+      jsPlugins: [pluginPath],
+      rules: { 'jev/ask': ['error', { rules: [rules[0]] }] },
+    }),
+    'a.js': source,
+  });
+  const result = project.lint(['a.js'], {
+    TYPESAFE_HEADERS: '{"X-Proxy-Id":"proxy-id","X-Proxy-Secret":"proxy-secret"}',
+  });
+  expect(result.status, result.stdout + result.stderr).toBe(1);
+  const [request] = project.logged();
+  expect(request.authorization).toBe('Bearer test-key');
+  expect(request.headers).toMatchObject({
+    'x-proxy-id': 'proxy-id',
+    'x-proxy-secret': 'proxy-secret',
+  });
+});

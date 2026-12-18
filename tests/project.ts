@@ -14,6 +14,7 @@ const oxlintBin = path.join(root, 'node_modules', 'oxlint', 'bin', 'oxlint');
 
 export interface Logged {
   authorization?: string;
+  headers?: Record<string, string>;
   judge?: boolean;
   prompt?: string;
   body?: DecisionRequest & { model: string };

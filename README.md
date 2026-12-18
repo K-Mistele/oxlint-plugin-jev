@@ -34,11 +34,12 @@ AI Gateway credentials are also what a `model` containing `/` (such as `"typesaf
 
 Other variables:
 
-| Variable            | Meaning                                                                                             |
-| ------------------- | --------------------------------------------------------------------------------------------------- |
-| `TYPESAFE_BASE_URL` | Another TypeSafe host, without `/v1`. `TYPESAFE_AI_BASE_URL` is the same with `/v1`; this one wins. |
-| `JEV_CHANGED_BASE`  | The base ref for [changed lines](#changed-lines) when a rule sets no `base`.                        |
-| `JEV_MODE`          | `all` checks every match, even for rules set to `mode: "changed"`. For full runs.                   |
+| Variable            | Meaning                                                                                                                         |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `TYPESAFE_BASE_URL` | Another TypeSafe host, without `/v1`. `TYPESAFE_AI_BASE_URL` is the same with `/v1`; this one wins.                             |
+| `TYPESAFE_HEADERS`  | Extra request headers for TypeSafe, as a JSON object such as `{"X-Proxy-Token":"..."}`, for a proxy or gateway that needs them. |
+| `JEV_CHANGED_BASE`  | The base ref for [changed lines](#changed-lines) when a rule sets no `base`.                                                    |
+| `JEV_MODE`          | `all` checks every match, even for rules set to `mode: "changed"`. For full runs.                                               |
 
 With no credential, the plugin warns once and reports nothing. Set `ci: "fail"` so CI fails instead.
 

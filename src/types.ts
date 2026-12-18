@@ -94,7 +94,14 @@ export interface DecisionRequest {
 }
 
 export type Backend =
-  | { kind: 'typesafe'; model: string; apiKey: string; baseURL: string; longContext: boolean }
+  | {
+      kind: 'typesafe';
+      model: string;
+      apiKey: string;
+      baseURL: string;
+      headers: Record<string, string>;
+      longContext: boolean;
+    }
   | { kind: 'gateway'; model: string; longContext: boolean }
   | { kind: 'judge'; model: string; provider?: string };
 
