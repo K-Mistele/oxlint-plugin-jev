@@ -7,6 +7,7 @@ const CREDENTIALS = [
   'TYPESAFE_AI_API_KEY',
   'TYPESAFE_BASE_URL',
   'TYPESAFE_AI_BASE_URL',
+  'TYPESAFE_HEADERS',
   'AI_GATEWAY_API_KEY',
   'VERCEL_OIDC_TOKEN',
 ];
@@ -45,6 +46,30 @@ test('a TypeSafe key wins over gateway credentials', () => {
   process.env.AI_GATEWAY_API_KEY = 'g';
   const result = backendFor(options());
   expect(result.ok && result.backend.kind).toBe('typesafe');
+});
+
+test('TYPESAFE_HEADERS adds request headers to the TypeSafe backend', () => {
+  process.env.TYPESAFE_API_KEY = 'k';
+  const plain = backendFor(options());
+  expect(plain.ok && plain.backend).toMatchObject({ headers: {} });
+  process.env.TYPESAFE_HEADERS = '{"X-Proxy-Id":"id","X-Proxy-Secret":"secret"}';
+  const result = backendFor(options());
+  expect(result.ok && result.backend).toMatchObject({
+    kind: 'typesafe',
+    headers: { 'X-Proxy-Id': 'id', 'X-Proxy-Secret': 'secret' },
+  });
+  expect(result.ok && result.id, 'header values stay out of the cache id').not.toContain('secret');
+});
+
+test('TYPESAFE_HEADERS that is not a JSON object of strings is refused', () => {
+  process.env.TYPESAFE_API_KEY = 'k';
+  for (const value of ['X-Proxy-Id: id', '["X-Proxy-Id"]', '{"X-Retries":3}', 'null']) {
+    process.env.TYPESAFE_HEADERS = value;
+    expect(backendFor(options()), value).toEqual({
+      ok: false,
+      reason: 'TYPESAFE_HEADERS must be a JSON object of string values',
+    });
+  }
 });
 
 test('without a TypeSafe key, gateway credentials send jev-latest to typesafe-ai/jev', () => {

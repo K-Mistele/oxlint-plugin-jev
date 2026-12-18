@@ -19,10 +19,13 @@ type LanguageModel = Parameters<typeof generateText>[0]['model'];
 
 let cached: { key: string; provider: ReturnType<typeof createTypeSafeAi> } | null = null;
 
-function typeSafeWith(apiKey: string, baseURL: string): ReturnType<typeof createTypeSafeAi> {
-  const key = JSON.stringify([apiKey, baseURL]);
+function typeSafeWith(
+  backend: Extract<Backend, { kind: 'typesafe' }>,
+): ReturnType<typeof createTypeSafeAi> {
+  const { apiKey, baseURL, headers } = backend;
+  const key = JSON.stringify([apiKey, baseURL, headers]);
   if (cached === null || cached.key !== key) {
-    cached = { key, provider: createTypeSafeAi({ apiKey, baseURL }) };
+    cached = { key, provider: createTypeSafeAi({ apiKey, baseURL, headers }) };
   }
   return cached.provider;
 }
@@ -59,7 +62,7 @@ async function decide(
 ): Promise<AskResult> {
   const inner: DecisionModel =
     backend.kind === 'typesafe'
-      ? typeSafeWith(backend.apiKey, backend.baseURL).decisionModel(backend.model)
+      ? typeSafeWith(backend).decisionModel(backend.model)
       : gateway.decisionModel(backend.model);
   let last: Awaited<ReturnType<DecisionModel['doDecide']>> | undefined;
   // The AI SDK rejects a whole response when one answer is malformed. Keeping the raw result lets

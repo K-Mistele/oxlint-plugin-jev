@@ -13,6 +13,22 @@ export function typeSafeBaseURL(): string {
   return env('TYPESAFE_AI_BASE_URL').replace(/\/+$/, '') || DEFAULT_TYPESAFE_URL;
 }
 
+// `TYPESAFE_HEADERS` adds request headers, such as the access headers of a proxy in front of TypeSafe.
+function typeSafeHeaders(): Record<string, string> | undefined {
+  const raw = env('TYPESAFE_HEADERS');
+  if (raw === '') return {};
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return undefined;
+  }
+  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return undefined;
+  const entries = Object.entries(parsed);
+  if (!entries.every(([, value]) => typeof value === 'string')) return undefined;
+  return Object.fromEntries(entries);
+}
+
 const hasGatewayCredentials = (): boolean =>
   env('AI_GATEWAY_API_KEY') !== '' || env('VERCEL_OIDC_TOKEN') !== '';
 
@@ -55,6 +71,10 @@ export function backendFor(options: ResolvedOptions): BackendResult {
   const typeSafeKey = env('TYPESAFE_API_KEY') || env('TYPESAFE_AI_API_KEY');
   if (typeSafeKey !== '') {
     const baseURL = typeSafeBaseURL();
+    const headers = typeSafeHeaders();
+    if (headers === undefined) {
+      return { ok: false, reason: 'TYPESAFE_HEADERS must be a JSON object of string values' };
+    }
     return {
       ok: true,
       backend: {
@@ -62,6 +82,7 @@ export function backendFor(options: ResolvedOptions): BackendResult {
         model: options.model,
         apiKey: typeSafeKey,
         baseURL,
+        headers,
         longContext: options.longContext,
       },
       id: `typesafe ${baseURL} ${options.model}`,
